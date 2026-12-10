@@ -131,17 +131,29 @@ def ask(backend, question, previous=None):
         answer = f"共找到 {total} 颗行星 [C1]。展示按名称排序的 {len(records)} 颗：{names}。"
     ai_answer = None
     if records:
+        first = records[0]
+        if selected["op"] == "planet":
+            if re.search("周期|period", question, re.I) and first["period"] is not None:
+                required = (first["planet"], f'{first["period"]:.8g}', "天")
+            else:
+                required = (first["planet"], first["method"])
+            facts = (f'{first["planet"]} 的轨道周期为 {required[1]} 天' if len(required) == 3
+                     else f'{first["planet"]} 的发现方法是 {first["method"]}')
+            reference = "[E1]"
+        else:
+            facts = f"符合查询条件的行星一共有 {total} 颗"
+            required = (str(total), "颗")
+            reference = "[C1]"
+
         try:
-            context = {"C1": {"total": total}, "rows": records[:4]}
-            prompt = ("请依据图谱证据用一句中文回答用户问题。保留行星英文原名和数值单位。"
-                      "所有事实必须来自证据，句末给出 [C1] 或 [E1] 等编号。"
-                      "C1 是全量计数，rows 是局部样例，不要将样例误认为全量。"
-                      f"问题：{question}\n证据：{json.dumps(context, ensure_ascii=False)}")
-            candidate = llm(prompt, max_tokens=150)
-            refs = set(re.findall(r"\[(C\d+|E\d+)\]", candidate))
-            allowed = {"C1", *(r["id"] for r in records[:4])}
-            if refs and refs <= allowed and len(candidate) <= 600:
-                ai_answer, generated = candidate, True
+            candidate = llm("把这条图谱事实改写成一句简短的中文。复制英文名称、数字与单位，"
+                            "仅输出答案句子，不补充其他事实。\n"
+                            f"图谱事实：{facts}", max_tokens=80)
+            numbers = set(re.findall(r"\d+(?:\.\d+)?", candidate))
+            allowed = set(re.findall(r"\d+(?:\.\d+)?", facts))
+            if (all(item in candidate for item in required) and numbers <= allowed
+                    and "[" not in candidate and len(candidate) <= 180):
+                ai_answer, generated = f"{candidate} {reference}", True
         except (requests.RequestException, KeyError, IndexError, ValueError, TypeError):
             pass
     return {"answer": answer, "ai_answer": ai_answer, "generated": generated,
@@ -172,5 +184,7 @@ def api_ask():
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=18080)
+
+
 
 

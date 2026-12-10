@@ -1,0 +1,914 @@
+{
+  "neo4j": [
+    {
+      "case": "宿主邻域",
+      "question": "TRAPPIST-1 有哪些行星？",
+      "passed": true,
+      "expected": 7,
+      "ms": 2410,
+      "ai_answer": "符合查询条件的行星一共有 7 颗。 [C1]",
+      "answer": "共找到 7 颗行星 [C1]。展示按名称排序的 7 颗：TRAPPIST-1 b [E1]、TRAPPIST-1 c [E2]、TRAPPIST-1 d [E3]、TRAPPIST-1 e [E4]、TRAPPIST-1 f [E5]、TRAPPIST-1 g [E6]、TRAPPIST-1 h [E7]。",
+      "count_cypher": "MATCH (h:Host {name: $entity})<-[:ORBITS]-(p:Planet) RETURN count(p)",
+      "cypher": "MATCH (h:Host {name: $entity})<-[:ORBITS]-(p:Planet) WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "La Silla Observatory",
+          "host": "TRAPPIST-1",
+          "id": "E1",
+          "mass": 1.374,
+          "method": "Transit",
+          "period": 1.510826,
+          "planet": "TRAPPIST-1 b",
+          "radius": 1.116,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20b",
+          "year": 2016
+        },
+        {
+          "facility": "La Silla Observatory",
+          "host": "TRAPPIST-1",
+          "id": "E2",
+          "mass": 1.308,
+          "method": "Transit",
+          "period": 2.421937,
+          "planet": "TRAPPIST-1 c",
+          "radius": 1.097,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20c",
+          "year": 2016
+        },
+        {
+          "facility": "La Silla Observatory",
+          "host": "TRAPPIST-1",
+          "id": "E3",
+          "mass": 0.388,
+          "method": "Transit",
+          "period": 4.049219,
+          "planet": "TRAPPIST-1 d",
+          "radius": 0.788,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20d",
+          "year": 2016
+        },
+        {
+          "facility": "Multiple Observatories",
+          "host": "TRAPPIST-1",
+          "id": "E4",
+          "mass": 0.692,
+          "method": "Transit",
+          "period": 6.101013,
+          "planet": "TRAPPIST-1 e",
+          "radius": 0.92,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20e",
+          "year": 2017
+        },
+        {
+          "facility": "Multiple Observatories",
+          "host": "TRAPPIST-1",
+          "id": "E5",
+          "mass": 1.039,
+          "method": "Transit",
+          "period": 9.20754,
+          "planet": "TRAPPIST-1 f",
+          "radius": 1.045,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20f",
+          "year": 2017
+        },
+        {
+          "facility": "Multiple Observatories",
+          "host": "TRAPPIST-1",
+          "id": "E6",
+          "mass": 1.321,
+          "method": "Transit",
+          "period": 12.352446,
+          "planet": "TRAPPIST-1 g",
+          "radius": 1.129,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20g",
+          "year": 2017
+        },
+        {
+          "facility": "Multiple Observatories",
+          "host": "TRAPPIST-1",
+          "id": "E7",
+          "mass": 0.326,
+          "method": "Transit",
+          "period": 18.772866,
+          "planet": "TRAPPIST-1 h",
+          "radius": 0.755,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20h",
+          "year": 2017
+        }
+      ],
+      "generated": true,
+      "params": {
+        "entity": "TRAPPIST-1"
+      },
+      "plan": {
+        "entity": "TRAPPIST-1",
+        "label": "Host",
+        "mode": "list",
+        "op": "host",
+        "planner": "Qwen 大模型",
+        "year": null
+      },
+      "snapshot": "2026-12-10",
+      "total": 7
+    },
+    {
+      "case": "行星详情",
+      "question": "TOI-700 d 的轨道周期是多少？",
+      "passed": true,
+      "expected": 1,
+      "ms": 2849,
+      "ai_answer": "TOI-700 d 的轨道周期为 37.423457 天。 [E1]",
+      "answer": "TOI-700 d 围绕 TOI-700 运行，由 Transiting Exoplanet Survey Satellite (TESS) 于 2020 年以 Transit 发现，轨道周期为 37.423457 天。[E1]",
+      "count_cypher": "MATCH (p:Planet {name: $entity}) RETURN count(p)",
+      "cypher": "MATCH (p:Planet {name: $entity}) WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "TOI-700",
+          "id": "E1",
+          "mass": 1.58,
+          "method": "Transit",
+          "period": 37.423457,
+          "planet": "TOI-700 d",
+          "radius": 1.145,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-700%20d",
+          "year": 2020
+        }
+      ],
+      "generated": true,
+      "params": {
+        "entity": "TOI-700 d"
+      },
+      "plan": {
+        "entity": "TOI-700 d",
+        "label": "Planet",
+        "mode": "list",
+        "op": "planet",
+        "planner": "规则",
+        "year": null
+      },
+      "snapshot": "2026-12-10",
+      "total": 1
+    },
+    {
+      "case": "追问",
+      "question": "它是怎么发现的？",
+      "passed": true,
+      "expected": 1,
+      "ms": 2914,
+      "ai_answer": "TOI-700 d 的发现方法是 Transit。 [E1]",
+      "answer": "TOI-700 d 围绕 TOI-700 运行，由 Transiting Exoplanet Survey Satellite (TESS) 于 2020 年以 Transit 发现，轨道周期为 37.423457 天。[E1]",
+      "count_cypher": "MATCH (p:Planet {name: $entity}) RETURN count(p)",
+      "cypher": "MATCH (p:Planet {name: $entity}) WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "TOI-700",
+          "id": "E1",
+          "mass": 1.58,
+          "method": "Transit",
+          "period": 37.423457,
+          "planet": "TOI-700 d",
+          "radius": 1.145,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-700%20d",
+          "year": 2020
+        }
+      ],
+      "generated": true,
+      "params": {
+        "entity": "TOI-700 d"
+      },
+      "plan": {
+        "entity": "TOI-700 d",
+        "label": "Planet",
+        "mode": "list",
+        "op": "planet",
+        "planner": "Qwen 大模型",
+        "year": null
+      },
+      "snapshot": "2026-12-10",
+      "total": 1
+    },
+    {
+      "case": "联合计数",
+      "question": "2024 年用凌日法发现了多少颗行星？",
+      "passed": true,
+      "expected": 187,
+      "ms": 3266,
+      "ai_answer": "符合查询条件的行星一共有 187 颗。 [C1]",
+      "answer": "按本次图检索条件，共找到 187 颗行星。[C1]",
+      "count_cypher": "MATCH (m:Method {name: $entity})<-[:DETECTED_BY]-(p:Planet) WHERE p.year = $year RETURN count(p)",
+      "cypher": "MATCH (m:Method {name: $entity})<-[:DETECTED_BY]-(p:Planet) WHERE p.year = $year WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "BD-14 3065 A",
+          "id": "E1",
+          "mass": 3932.0,
+          "method": "Transit",
+          "period": 4.2889731,
+          "planet": "BD-14 3065 b",
+          "radius": 21.59,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/BD-14%203065%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "GJ 238",
+          "id": "E2",
+          "mass": 0.126,
+          "method": "Transit",
+          "period": 1.7446999,
+          "planet": "GJ 238 b",
+          "radius": 0.566,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20238%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "Gliese 12",
+          "id": "E3",
+          "mass": 0.95,
+          "method": "Transit",
+          "period": 12.761418,
+          "planet": "Gliese 12 b",
+          "radius": 0.93,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Gliese%2012%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "HD 21520",
+          "id": "E4",
+          "mass": 17.7,
+          "method": "Transit",
+          "period": 25.1292,
+          "planet": "HD 21520 b",
+          "radius": 2.697,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2021520%20b",
+          "year": 2024
+        },
+        {
+          "facility": "K2",
+          "host": "HD 73344",
+          "id": "E5",
+          "mass": 10.48,
+          "method": "Transit",
+          "period": 15.611,
+          "planet": "HD 73344 b",
+          "radius": 2.884,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2073344%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "HD 77946",
+          "id": "E6",
+          "mass": 10.9,
+          "method": "Transit",
+          "period": 6.527363,
+          "planet": "HD 77946 b",
+          "radius": 2.89646124,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2077946%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "HIP 67522",
+          "id": "E7",
+          "mass": 22.0,
+          "method": "Transit",
+          "period": 14.334892,
+          "planet": "HIP 67522 c",
+          "radius": 7.93595834,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HIP%2067522%20c",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "IRAS 04125+2902",
+          "id": "E8",
+          "mass": 80.8,
+          "method": "Transit",
+          "period": 8.834978,
+          "planet": "IRAS 04125+2902 b",
+          "radius": 10.73820351,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/IRAS%2004125%2B2902%20b",
+          "year": 2024
+        }
+      ],
+      "generated": true,
+      "params": {
+        "entity": "Transit",
+        "year": 2024
+      },
+      "plan": {
+        "entity": "Transit",
+        "label": "Method",
+        "mode": "count",
+        "op": "method_year",
+        "planner": "Qwen 大模型",
+        "year": 2024
+      },
+      "snapshot": "2026-12-10",
+      "total": 187
+    },
+    {
+      "case": "年份查询",
+      "question": "2016 年有哪些行星？",
+      "passed": true,
+      "expected": 1504,
+      "ms": 3320,
+      "ai_answer": "符合查询条件的行星一共有 1504 颗。 [C1]",
+      "answer": "共找到 1504 颗行星 [C1]。展示按名称排序的 8 颗：2MASS J22362452+4751425 b [E1]、BD+15 2375 b [E2]、BD+20 594 b [E3]、EPIC 211822797 b [E4]、EPIC 220674823 b [E5]、EPIC 220674823 c [E6]、GJ 317 c [E7]、GJ 3998 b [E8]。",
+      "count_cypher": "MATCH (p:Planet) WHERE p.year = $year RETURN count(p)",
+      "cypher": "MATCH (p:Planet) WHERE p.year = $year WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "W. M. Keck Observatory",
+          "host": "2MASS J22362452+4751425",
+          "id": "E1",
+          "mass": 3972.875,
+          "method": "Imaging",
+          "period": null,
+          "planet": "2MASS J22362452+4751425 b",
+          "radius": 12.3,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/2MASS%20J22362452%2B4751425%20b",
+          "year": 2016
+        },
+        {
+          "facility": "Roque de los Muchachos Observatory",
+          "host": "BD+15 2375",
+          "id": "E2",
+          "mass": 337.21763,
+          "method": "Radial Velocity",
+          "period": 153.22,
+          "planet": "BD+15 2375 b",
+          "radius": 13.8,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/BD%2B15%202375%20b",
+          "year": 2016
+        },
+        {
+          "facility": "K2",
+          "host": "BD+20 594",
+          "id": "E3",
+          "mass": 5.2,
+          "method": "Transit",
+          "period": 41.68547,
+          "planet": "BD+20 594 b",
+          "radius": 2.23,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/BD%2B20%20594%20b",
+          "year": 2016
+        },
+        {
+          "facility": "K2",
+          "host": "EPIC 211822797",
+          "id": "E4",
+          "mass": 4.35,
+          "method": "Transit",
+          "period": 21.1701963,
+          "planet": "EPIC 211822797 b",
+          "radius": 1.92,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/EPIC%20211822797%20b",
+          "year": 2016
+        },
+        {
+          "facility": "K2",
+          "host": "EPIC 220674823",
+          "id": "E5",
+          "mass": 7.54,
+          "method": "Transit",
+          "period": 0.57130782,
+          "planet": "EPIC 220674823 b",
+          "radius": 1.606,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/EPIC%20220674823%20b",
+          "year": 2016
+        },
+        {
+          "facility": "K2",
+          "host": "EPIC 220674823",
+          "id": "E6",
+          "mass": 7.9,
+          "method": "Transit",
+          "period": 13.340603,
+          "planet": "EPIC 220674823 c",
+          "radius": 2.712,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/EPIC%20220674823%20c",
+          "year": 2016
+        },
+        {
+          "facility": "W. M. Keck Observatory",
+          "host": "GJ 317",
+          "id": "E7",
+          "mass": 454.49462201,
+          "method": "Radial Velocity",
+          "period": 6500.0,
+          "planet": "GJ 317 c",
+          "radius": 13.6,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20317%20c",
+          "year": 2016
+        },
+        {
+          "facility": "Roque de los Muchachos Observatory",
+          "host": "GJ 3998",
+          "id": "E8",
+          "mass": 2.5,
+          "method": "Radial Velocity",
+          "period": 2.65033,
+          "planet": "GJ 3998 b",
+          "radius": 1.39,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%203998%20b",
+          "year": 2016
+        }
+      ],
+      "generated": true,
+      "params": {
+        "year": 2016
+      },
+      "plan": {
+        "entity": null,
+        "label": null,
+        "mode": "list",
+        "op": "year",
+        "planner": "Qwen 大模型",
+        "year": 2016
+      },
+      "snapshot": "2026-12-10",
+      "total": 1504
+    },
+    {
+      "case": "范围外",
+      "question": "2035 年发现了多少颗行星？",
+      "passed": true,
+      "expected": null,
+      "ms": 2139,
+      "answer": "本系统一次查询一个发现年份，范围为 2016 至 2024 年。",
+      "evidence": []
+    },
+    {
+      "case": "未知对象",
+      "question": "阿尔法虚构星球的轨道周期？",
+      "passed": true,
+      "expected": null,
+      "ms": 2012,
+      "answer": "请提供已收录的行星、宿主、发现方法、设施或 2016 至 2024 年内的发现年份。",
+      "evidence": []
+    }
+  ],
+  "tugraph": [
+    {
+      "case": "宿主邻域",
+      "question": "TRAPPIST-1 有哪些行星？",
+      "passed": true,
+      "expected": 7,
+      "ms": 2415,
+      "ai_answer": "符合查询条件的行星一共有 7 颗。 [C1]",
+      "answer": "共找到 7 颗行星 [C1]。展示按名称排序的 7 颗：TRAPPIST-1 b [E1]、TRAPPIST-1 c [E2]、TRAPPIST-1 d [E3]、TRAPPIST-1 e [E4]、TRAPPIST-1 f [E5]、TRAPPIST-1 g [E6]、TRAPPIST-1 h [E7]。",
+      "count_cypher": "MATCH (h:Host {name: $entity})<-[:ORBITS]-(p:Planet) RETURN count(p)",
+      "cypher": "MATCH (h:Host {name: $entity})<-[:ORBITS]-(p:Planet) WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "La Silla Observatory",
+          "host": "TRAPPIST-1",
+          "id": "E1",
+          "mass": 1.374,
+          "method": "Transit",
+          "period": 1.510826,
+          "planet": "TRAPPIST-1 b",
+          "radius": 1.116,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20b",
+          "year": 2016
+        },
+        {
+          "facility": "La Silla Observatory",
+          "host": "TRAPPIST-1",
+          "id": "E2",
+          "mass": 1.308,
+          "method": "Transit",
+          "period": 2.421937,
+          "planet": "TRAPPIST-1 c",
+          "radius": 1.097,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20c",
+          "year": 2016
+        },
+        {
+          "facility": "La Silla Observatory",
+          "host": "TRAPPIST-1",
+          "id": "E3",
+          "mass": 0.388,
+          "method": "Transit",
+          "period": 4.049219,
+          "planet": "TRAPPIST-1 d",
+          "radius": 0.788,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20d",
+          "year": 2016
+        },
+        {
+          "facility": "Multiple Observatories",
+          "host": "TRAPPIST-1",
+          "id": "E4",
+          "mass": 0.692,
+          "method": "Transit",
+          "period": 6.101013,
+          "planet": "TRAPPIST-1 e",
+          "radius": 0.92,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20e",
+          "year": 2017
+        },
+        {
+          "facility": "Multiple Observatories",
+          "host": "TRAPPIST-1",
+          "id": "E5",
+          "mass": 1.039,
+          "method": "Transit",
+          "period": 9.20754,
+          "planet": "TRAPPIST-1 f",
+          "radius": 1.045,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20f",
+          "year": 2017
+        },
+        {
+          "facility": "Multiple Observatories",
+          "host": "TRAPPIST-1",
+          "id": "E6",
+          "mass": 1.321,
+          "method": "Transit",
+          "period": 12.352446,
+          "planet": "TRAPPIST-1 g",
+          "radius": 1.129,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20g",
+          "year": 2017
+        },
+        {
+          "facility": "Multiple Observatories",
+          "host": "TRAPPIST-1",
+          "id": "E7",
+          "mass": 0.326,
+          "method": "Transit",
+          "period": 18.772866,
+          "planet": "TRAPPIST-1 h",
+          "radius": 0.755,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1%20h",
+          "year": 2017
+        }
+      ],
+      "generated": true,
+      "params": {
+        "entity": "TRAPPIST-1"
+      },
+      "plan": {
+        "entity": "TRAPPIST-1",
+        "label": "Host",
+        "mode": "list",
+        "op": "host",
+        "planner": "Qwen 大模型",
+        "year": null
+      },
+      "snapshot": "2026-12-10",
+      "total": 7
+    },
+    {
+      "case": "行星详情",
+      "question": "TOI-700 d 的轨道周期是多少？",
+      "passed": true,
+      "expected": 1,
+      "ms": 2922,
+      "ai_answer": "TOI-700 d 的轨道周期为 37.423457 天。 [E1]",
+      "answer": "TOI-700 d 围绕 TOI-700 运行，由 Transiting Exoplanet Survey Satellite (TESS) 于 2020 年以 Transit 发现，轨道周期为 37.423457 天。[E1]",
+      "count_cypher": "MATCH (p:Planet {name: $entity}) RETURN count(p)",
+      "cypher": "MATCH (p:Planet {name: $entity}) WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "TOI-700",
+          "id": "E1",
+          "mass": 1.58,
+          "method": "Transit",
+          "period": 37.423457,
+          "planet": "TOI-700 d",
+          "radius": 1.145,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-700%20d",
+          "year": 2020
+        }
+      ],
+      "generated": true,
+      "params": {
+        "entity": "TOI-700 d"
+      },
+      "plan": {
+        "entity": "TOI-700 d",
+        "label": "Planet",
+        "mode": "list",
+        "op": "planet",
+        "planner": "规则",
+        "year": null
+      },
+      "snapshot": "2026-12-10",
+      "total": 1
+    },
+    {
+      "case": "追问",
+      "question": "它是怎么发现的？",
+      "passed": true,
+      "expected": 1,
+      "ms": 3057,
+      "ai_answer": "TOI-700 d 的发现方法是 Transit。 [E1]",
+      "answer": "TOI-700 d 围绕 TOI-700 运行，由 Transiting Exoplanet Survey Satellite (TESS) 于 2020 年以 Transit 发现，轨道周期为 37.423457 天。[E1]",
+      "count_cypher": "MATCH (p:Planet {name: $entity}) RETURN count(p)",
+      "cypher": "MATCH (p:Planet {name: $entity}) WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "TOI-700",
+          "id": "E1",
+          "mass": 1.58,
+          "method": "Transit",
+          "period": 37.423457,
+          "planet": "TOI-700 d",
+          "radius": 1.145,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TOI-700%20d",
+          "year": 2020
+        }
+      ],
+      "generated": true,
+      "params": {
+        "entity": "TOI-700 d"
+      },
+      "plan": {
+        "entity": "TOI-700 d",
+        "label": "Planet",
+        "mode": "list",
+        "op": "planet",
+        "planner": "Qwen 大模型",
+        "year": null
+      },
+      "snapshot": "2026-12-10",
+      "total": 1
+    },
+    {
+      "case": "联合计数",
+      "question": "2024 年用凌日法发现了多少颗行星？",
+      "passed": true,
+      "expected": 187,
+      "ms": 3908,
+      "ai_answer": "符合查询条件的行星一共有 187 颗。 [C1]",
+      "answer": "按本次图检索条件，共找到 187 颗行星。[C1]",
+      "count_cypher": "MATCH (m:Method {name: $entity})<-[:DETECTED_BY]-(p:Planet) WHERE p.year = $year RETURN count(p)",
+      "cypher": "MATCH (m:Method {name: $entity})<-[:DETECTED_BY]-(p:Planet) WHERE p.year = $year WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "BD-14 3065 A",
+          "id": "E1",
+          "mass": 3932,
+          "method": "Transit",
+          "period": 4.2889731,
+          "planet": "BD-14 3065 b",
+          "radius": 21.59,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/BD-14%203065%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "GJ 238",
+          "id": "E2",
+          "mass": 0.126,
+          "method": "Transit",
+          "period": 1.7446999,
+          "planet": "GJ 238 b",
+          "radius": 0.566,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20238%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "Gliese 12",
+          "id": "E3",
+          "mass": 0.95,
+          "method": "Transit",
+          "period": 12.761418,
+          "planet": "Gliese 12 b",
+          "radius": 0.93,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Gliese%2012%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "HD 21520",
+          "id": "E4",
+          "mass": 17.7,
+          "method": "Transit",
+          "period": 25.1292,
+          "planet": "HD 21520 b",
+          "radius": 2.697,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2021520%20b",
+          "year": 2024
+        },
+        {
+          "facility": "K2",
+          "host": "HD 73344",
+          "id": "E5",
+          "mass": 10.48,
+          "method": "Transit",
+          "period": 15.611,
+          "planet": "HD 73344 b",
+          "radius": 2.884,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2073344%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "HD 77946",
+          "id": "E6",
+          "mass": 10.9,
+          "method": "Transit",
+          "period": 6.527363,
+          "planet": "HD 77946 b",
+          "radius": 2.89646124,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HD%2077946%20b",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "HIP 67522",
+          "id": "E7",
+          "mass": 22,
+          "method": "Transit",
+          "period": 14.334892,
+          "planet": "HIP 67522 c",
+          "radius": 7.93595834,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HIP%2067522%20c",
+          "year": 2024
+        },
+        {
+          "facility": "Transiting Exoplanet Survey Satellite (TESS)",
+          "host": "IRAS 04125+2902",
+          "id": "E8",
+          "mass": 80.8,
+          "method": "Transit",
+          "period": 8.834978,
+          "planet": "IRAS 04125+2902 b",
+          "radius": 10.73820351,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/IRAS%2004125%2B2902%20b",
+          "year": 2024
+        }
+      ],
+      "generated": true,
+      "params": {
+        "entity": "Transit",
+        "year": 2024
+      },
+      "plan": {
+        "entity": "Transit",
+        "label": "Method",
+        "mode": "count",
+        "op": "method_year",
+        "planner": "Qwen 大模型",
+        "year": 2024
+      },
+      "snapshot": "2026-12-10",
+      "total": 187
+    },
+    {
+      "case": "年份查询",
+      "question": "2016 年有哪些行星？",
+      "passed": true,
+      "expected": 1504,
+      "ms": 3650,
+      "ai_answer": "符合查询条件的行星一共有 1504 颗。 [C1]",
+      "answer": "共找到 1504 颗行星 [C1]。展示按名称排序的 8 颗：2MASS J22362452+4751425 b [E1]、BD+15 2375 b [E2]、BD+20 594 b [E3]、EPIC 211822797 b [E4]、EPIC 220674823 b [E5]、EPIC 220674823 c [E6]、GJ 317 c [E7]、GJ 3998 b [E8]。",
+      "count_cypher": "MATCH (p:Planet) WHERE p.year = $year RETURN count(p)",
+      "cypher": "MATCH (p:Planet) WHERE p.year = $year WITH p ORDER BY p.name LIMIT 8 MATCH (p)-[:ORBITS]->(h:Host) WITH p,h MATCH (p)-[:DETECTED_BY]->(m:Method) WITH p,h,m MATCH (p)-[:FOUND_AT]->(f:Facility) RETURN p.name, h.name, m.name, f.name, p.year, p.period, p.radius, p.mass ORDER BY p.name",
+      "evidence": [
+        {
+          "facility": "W. M. Keck Observatory",
+          "host": "2MASS J22362452+4751425",
+          "id": "E1",
+          "mass": 3972.875,
+          "method": "Imaging",
+          "period": null,
+          "planet": "2MASS J22362452+4751425 b",
+          "radius": 12.3,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/2MASS%20J22362452%2B4751425%20b",
+          "year": 2016
+        },
+        {
+          "facility": "Roque de los Muchachos Observatory",
+          "host": "BD+15 2375",
+          "id": "E2",
+          "mass": 337.21763,
+          "method": "Radial Velocity",
+          "period": 153.22,
+          "planet": "BD+15 2375 b",
+          "radius": 13.8,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/BD%2B15%202375%20b",
+          "year": 2016
+        },
+        {
+          "facility": "K2",
+          "host": "BD+20 594",
+          "id": "E3",
+          "mass": 5.2,
+          "method": "Transit",
+          "period": 41.68547,
+          "planet": "BD+20 594 b",
+          "radius": 2.23,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/BD%2B20%20594%20b",
+          "year": 2016
+        },
+        {
+          "facility": "K2",
+          "host": "EPIC 211822797",
+          "id": "E4",
+          "mass": 4.35,
+          "method": "Transit",
+          "period": 21.1701963,
+          "planet": "EPIC 211822797 b",
+          "radius": 1.92,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/EPIC%20211822797%20b",
+          "year": 2016
+        },
+        {
+          "facility": "K2",
+          "host": "EPIC 220674823",
+          "id": "E5",
+          "mass": 7.54,
+          "method": "Transit",
+          "period": 0.57130782,
+          "planet": "EPIC 220674823 b",
+          "radius": 1.606,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/EPIC%20220674823%20b",
+          "year": 2016
+        },
+        {
+          "facility": "K2",
+          "host": "EPIC 220674823",
+          "id": "E6",
+          "mass": 7.9,
+          "method": "Transit",
+          "period": 13.340603,
+          "planet": "EPIC 220674823 c",
+          "radius": 2.712,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/EPIC%20220674823%20c",
+          "year": 2016
+        },
+        {
+          "facility": "W. M. Keck Observatory",
+          "host": "GJ 317",
+          "id": "E7",
+          "mass": 454.49462201,
+          "method": "Radial Velocity",
+          "period": 6500,
+          "planet": "GJ 317 c",
+          "radius": 13.6,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%20317%20c",
+          "year": 2016
+        },
+        {
+          "facility": "Roque de los Muchachos Observatory",
+          "host": "GJ 3998",
+          "id": "E8",
+          "mass": 2.5,
+          "method": "Radial Velocity",
+          "period": 2.65033,
+          "planet": "GJ 3998 b",
+          "radius": 1.39,
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/GJ%203998%20b",
+          "year": 2016
+        }
+      ],
+      "generated": true,
+      "params": {
+        "year": 2016
+      },
+      "plan": {
+        "entity": null,
+        "label": null,
+        "mode": "list",
+        "op": "year",
+        "planner": "Qwen 大模型",
+        "year": 2016
+      },
+      "snapshot": "2026-12-10",
+      "total": 1504
+    },
+    {
+      "case": "范围外",
+      "question": "2035 年发现了多少颗行星？",
+      "passed": true,
+      "expected": null,
+      "ms": 2013,
+      "answer": "本系统一次查询一个发现年份，范围为 2016 至 2024 年。",
+      "evidence": []
+    },
+    {
+      "case": "未知对象",
+      "question": "阿尔法虚构星球的轨道周期？",
+      "passed": true,
+      "expected": null,
+      "ms": 2038,
+      "answer": "请提供已收录的行星、宿主、发现方法、设施或 2016 至 2024 年内的发现年份。",
+      "evidence": []
+    }
+  ]
+}
