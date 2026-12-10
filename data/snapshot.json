@@ -1,0 +1,6 @@
+{
+  "query": "SELECT pl_name,hostname,discoverymethod,disc_year,disc_facility,pl_orbper,pl_rade,pl_bmasse FROM pscomppars WHERE disc_year BETWEEN 2016 AND 2024 ORDER BY pl_name",
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+pl_name%2Chostname%2Cdiscoverymethod%2Cdisc_year%2Cdisc_facility%2Cpl_orbper%2Cpl_rade%2Cpl_bmasse+FROM+pscomppars+WHERE+disc_year+BETWEEN+2016+AND+2024+ORDER+BY+pl_name&format=csv",
+  "date": "2026-12-10",
+  "sha256": "0b7267998f947063587848c54d2e319604c4f9c9c356f9e0c2dafd7ea2eb7ffc"
+}

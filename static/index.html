@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>系外行星图谱问答</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header><div>NASA EXOPLANET ARCHIVE · 2016–2024</div><h1>系外行星图谱问答</h1>
+<p>查询行星、宿主、发现方法和设施，沿图谱关系查看数据证据。</p></header>
+<main>
+  <section class="query">
+    <form id="ask"><label for="question">你的问题</label><div class="formline">
+      <input id="question" required maxlength="240" placeholder="输入行星名称、宿主、方法或年份">
+      <select id="backend" aria-label="图数据库"><option value="neo4j">Neo4j</option><option value="tugraph">TuGraph</option></select>
+      <button id="submit">查询图谱</button></div>
+    </form>
+    <div id="examples"><button>TRAPPIST-1 有哪些行星？</button><button>TOI-700 d 的轨道周期是多少？</button><button>2024 年用凌日法发现了多少颗行星？</button></div>
+  </section>
+  <p id="status" role="status">选择一个示例开始检索。</p>
+  <article id="result" hidden>
+    <section class="answer"><p id="origin" class="kicker"></p><h2>图谱核验结果</h2><p id="answer"></p>
+      <div id="ai-box" hidden><strong>大模型生成</strong><p id="ai"></p></div></section>
+    <section id="graph-box"><h2>证据子图</h2><p class="help">选择证据卡片切换子图。宿主与行星之间通过 ORBITS 关联。</p><div id="graph"></div></section>
+    <section id="evidence-box"><h2>数据证据</h2><div id="evidence"></div></section>
+    <details id="trace"><summary>查看查询语句、输入参数与计数证据</summary><pre id="cypher"></pre></details>
+  </article>
+</main>
+<script src="/static/app.js"></script></body></html>

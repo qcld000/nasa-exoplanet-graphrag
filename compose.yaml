@@ -1,0 +1,15 @@
+services:
+  neo4j:
+    image: neo4j:5.26.34-community
+    ports: ["127.0.0.1:17474:7474", "127.0.0.1:17687:7687"]
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD}
+    volumes: [neo-data:/data]
+  tugraph:
+    image: ${TUGRAPH_IMAGE:-tugraph/tugraph-runtime-centos7:4.5.0}
+    ports: ["127.0.0.1:17070:7070", "127.0.0.1:17688:7687"]
+    command: ["lgraph_server", "-c", "/usr/local/etc/lgraph.json"]
+    volumes: [tu-data:/var/lib/lgraph/data]
+volumes:
+  neo-data:
+  tu-data:

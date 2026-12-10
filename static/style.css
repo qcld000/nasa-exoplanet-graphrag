@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+:root{font-family:"Microsoft YaHei",system-ui,sans-serif;color:#152b35;background:#edf4f4}
+body{margin:0}header{background:#102a35;color:#f2fafa;padding:38px max(24px,calc((100% - 1050px)/2));border-bottom:4px solid #3cb79d}
+header div,.kicker{color:#67d9c0;letter-spacing:.12em;font:700 12px system-ui,sans-serif}
+h1{font-size:clamp(28px,5vw,47px);margin:9px 0}header p{margin:0;color:#c0d2d7}
+main{max-width:1098px;margin:auto;padding:22px 24px 40px}section,details{background:white;border:1px solid #d4e3e3;border-radius:12px;padding:18px 22px}
+h2{margin:0 0 8px;font-size:19px}p{line-height:1.6}.query label{display:block;font-weight:700;margin-bottom:8px}
+.formline{display:flex;gap:9px;flex-wrap:wrap}input,select,button{font:inherit;border:1px solid #b0c6c9;border-radius:7px;padding:8px 12px;color:inherit;background:white}
+input{flex:1;min-width:180px}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #158a7a;outline-offset:2px}button:disabled{opacity:.6}
+#submit{background:#14685b;color:white;border-color:#14685b;font-weight:bold}
+#examples{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}#examples button{padding:5px 9px;background:#f4fafa;font-size:13px}
+#status{margin:10px 0;color:#3d646a;font-size:14px}article:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer,#trace{grid-column:1/-1}.answer{background:#f9fffd;border-left:4px solid #39a88f}.kicker{color:#136153;margin-top:0}
+#answer,#ai{margin:5px 0}#ai-box{font-size:14px;border-top:1px solid #dcebea;margin-top:10px;padding-top:8px;color:#365961}
+.help{font-size:12px;color:#526d76}#graph{display:grid;gap:7px;padding:8px 0}.node{padding:8px 12px;border-radius:8px;background:#dcefe9;overflow-wrap:anywhere}
+.node:first-child{background:#193d4b;color:white}.edge{padding-left:12px;font-size:11px;color:#345860}
+#evidence{display:grid;gap:6px;max-height:250px;overflow:auto}.card{border:1px solid #d2e2e3;border-radius:8px;padding:8px;font-size:13px}
+.card button{padding:0;border:0;color:#14685b;font-weight:bold;text-align:left}.card p{margin:3px 0}.card a{color:#14685b}
+summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:700px){article:not([hidden]){grid-template-columns:1fr}}
+
