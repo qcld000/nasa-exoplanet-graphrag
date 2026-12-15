@@ -10,7 +10,6 @@ from collections import Counter
 from pathlib import Path
 
 import requests
-from neo4j import GraphDatabase
 
 ROOT = Path(__file__).resolve().parent
 SCHEMA = {
@@ -68,25 +67,15 @@ def literal(value):
     return json.dumps(value, ensure_ascii=False, allow_nan=False)
 
 
-class Graph:
-    def __init__(self, backend):
-        self.backend = backend
-        if backend == "neo4j":
-            self.driver = GraphDatabase.driver(
-                os.getenv("NEO4J_URI", "bolt://127.0.0.1:17687"),
-                auth=(os.getenv("NEO4J_USER", "neo4j"), os.environ["NEO4J_PASSWORD"]),
-                connection_timeout=5,
-            )
-        elif backend == "tugraph":
-            self.base = os.getenv("TUGRAPH_URL", "http://127.0.0.1:17070").rstrip("/")
-            self.http = requests.Session()
-            self.http.trust_env = False
-            token = self.post("/login", {"user": os.getenv("TUGRAPH_USER", "admin"),
-                                         "password": os.environ["TUGRAPH_PASSWORD"]})["jwt"]
-            self.http.headers["Authorization"] = "Bearer " + token
-            self.database = os.getenv("TUGRAPH_GRAPH", "astrograph")
-        else:
-            raise ValueError("Unknown backend")
+class TuGraph:
+    def __init__(self):
+        self.base = os.getenv("TUGRAPH_URL", "http://127.0.0.1:17070").rstrip("/")
+        self.http = requests.Session()
+        self.http.trust_env = False
+        token = self.post("/login", {"user": os.getenv("TUGRAPH_USER", "admin"),
+                                     "password": os.environ["TUGRAPH_PASSWORD"]})["jwt"]
+        self.http.headers["Authorization"] = "Bearer " + token
+        self.database = os.getenv("TUGRAPH_GRAPH", "astrograph")
 
     def post(self, path, payload):
         response = self.http.post(self.base + path, json=payload, timeout=30)
@@ -95,24 +84,14 @@ class Graph:
         return response.json()
 
     def run(self, query, **params):
-        if self.backend == "neo4j":
-            with self.driver.session(database=os.getenv("NEO4J_DATABASE", "neo4j")) as session:
-                return [list(record.values()) for record in session.run(query, params)]
         script = re.sub(r"\$([a-z_]+)", lambda match: literal(params[match.group(1)]), query)
         return self.post("/cypher", {"graph": self.database, "script": script})["result"]
 
     def close(self):
-        if self.backend == "neo4j":
-            self.driver.close()
-        else:
-            self.http.close()
+        self.http.close()
 
 
 def init_schema(db):
-    if db.backend == "neo4j":
-        for label in SCHEMA:
-            db.run(f"CREATE CONSTRAINT astro_{label} IF NOT EXISTS FOR (n:{label}) REQUIRE n.name IS UNIQUE")
-        return
     database = db.database
     db.database = "default"
     try:
@@ -145,28 +124,14 @@ def build(db):
     nodes, links, stats = extract()
     init_schema(db)
     for label, entries in nodes.items():
-        if db.backend == "tugraph":
-            for batch in batches(entries.values()):
-                db.run("CALL db.upsertVertex($label, $rows)", label=label, rows=batch)
-            continue
-        groups = {}
-        for item in entries.values():
-            groups.setdefault(tuple(item), []).append(item)
-        for keys, items in groups.items():
-            values = ", ".join(f"{key}: row.{key}" for key in keys)
-            for batch in batches(items):
-                db.run(f"UNWIND $rows AS row MERGE (n:{label} {{name: row.name}})"
-                       f" ON CREATE SET n = {{{values}}}", rows=batch)
+        for batch in batches(entries.values()):
+            db.run("CALL db.upsertVertex($label, $rows)", label=label, rows=batch)
     for edge, entries in links.items():
         for batch in batches(sorted(entries)):
             rows = [{"planet": planet, "target": target} for planet, target in batch]
-            if db.backend == "tugraph":
-                db.run("CALL db.upsertEdge($edge, $start, $end, $rows)", edge=edge,
-                       start={"type": "Planet", "key": "planet"},
-                       end={"type": EDGES[edge], "key": "target"}, rows=rows)
-                continue
-            db.run(f"UNWIND $rows AS row MATCH (p:Planet {{name: row.planet}}),"
-                   f" (n:{EDGES[edge]} {{name: row.target}}) MERGE (p)-[:{edge}]->(n)", rows=rows)
+            db.run("CALL db.upsertEdge($edge, $start, $end, $rows)", edge=edge,
+                   start={"type": "Planet", "key": "planet"},
+                   end={"type": EDGES[edge], "key": "target"}, rows=rows)
     report = {"cleaning": stats, "nodes": {}, "relationships": {}}
     for label, entries in nodes.items():
         fields = list(SCHEMA[label])
@@ -184,16 +149,8 @@ def build(db):
 
 
 if __name__ == "__main__":
-    import argparse
-
-    parser = argparse.ArgumentParser()
-    parser.add_argument("backend", choices=("neo4j", "tugraph"))
-    args = parser.parse_args()
-    db = Graph(args.backend)
+    db = TuGraph()
     try:
         print(json.dumps(build(db), ensure_ascii=False, indent=2))
     finally:
         db.close()
-
-
-

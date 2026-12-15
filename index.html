@@ -22,8 +22,8 @@ footer{position:absolute;bottom:9mm;left:15mm;right:15mm;border-top:1px solid #d
 @media screen and (max-width:575px){.sheet{padding:20px 17px 58px;min-height:auto}footer{left:17px;right:17px;bottom:15px}th,td{padding:5px}}
 </style><main><section class="sheet"><div class="tag">作业 4 / 数据集</div><h1>系外行星图谱问答</h1>
 
-<p class="subtitle">基于 Neo4j 与 TuGraph 的双后端 GraphRAG 系统</p>
-<p>使用同一份 NASA 档案快照，在两个图数据库构建相同的属性图，提供中文问答、关联子图和证据溯源。用户可以查看查询语句、参数与来源，核对答案背后的数据记录。</p>
+<p class="subtitle">基于 TuGraph 的 GraphRAG 系统</p>
+<p>将 NASA 档案快照导入 TuGraph 属性图，提供中文问答、关联子图和证据溯源。用户可以查看查询语句、参数与来源，核对答案背后的数据记录。</p>
 <div class="metrics"><div><b>3,906</b><span>确认行星记录</span></div><div><b>7,278</b><span>图节点</span></div><div><b>11,718</b><span>图关系</span></div></div>
 <h2>数据来源与用途</h2>
 <p>选择 NASA Exoplanet Archive 的 Planetary Systems Composite Parameters（PSCompPars）。该表为确认系外行星汇集宿主、发现信息和物理参数，一行对应一颗行星。实验通过 TAP 下载，按发现年份 2016–2024 筛选，于 2026 年 12 月 10 日固定 CSV 快照。</p>
@@ -49,7 +49,7 @@ ORDER BY pl_name</pre>
 <h2>问题理解、遍历与上下文生成</h2>
 <ol>
 <li><b>识别实体。</b> 根据快照词典做最长匹配，补充“凌日法”等中文别名。单个指代可沿用上一轮命中的实体。</li>
-<li><b>受约束的 Text2Cypher。</b> 模型判别计数或详情输出。程序校验意图、实体类型和年份，根据允许的查询计划编译只读模板。数据库采用统一问答入口。</li>
+<li><b>受约束的 Text2Cypher。</b> 模型判别计数或详情输出。程序校验意图、实体类型和年份，根据允许的查询计划编译只读模板。由 TuGraph 执行 Cypher。</li>
 <li><b>图检索。</b> 从行星沿三类边获取宿主、发现方法及设施，支持从共同宿主反向检索邻域。计数查询给出全量 C1，按名称取前 8 条供子图和 E1 至 E8 证据卡展示。</li>
 <li><b>GraphRAG。</b> 从全量计数与结构化记录抽取与问题相关的事实句，交给 Qwen2.5-0.5B-Instruct 改写，再附上对应的证据编号。页面同时保留确定性的图谱核验结果与查询轨迹。</li>
 </ol>
@@ -57,40 +57,39 @@ ORDER BY pl_name</pre>
 WHERE p.year = $year
 RETURN count(p)</pre>
 <p class="small">上述模板对应按发现方法与年份联合计数。查询参数由应用校验。生成句需保留指定实体、数值和单位。引用编号由应用按事实来源附加。</p>
-<footer><span>系外行星图谱问答 · 课程实验报告</span><span>02</span></footer></section><section class="sheet"><div class="tag">作业 4 / Neo4j 实现</div><h1>Neo4j 问答链路</h1>
+<footer><span>系外行星图谱问答 · 课程实验报告</span><span>02</span></footer></section><section class="sheet"><div class="tag">作业 4 / 部署与导入</div><h1>在 TuGraph 中构建知识图谱</h1>
 
-<p>启动 Neo4j Community 原生实例并通过 Bolt 连接。为四种节点标签分别创建 name 唯一约束。导入按同组属性批量 UNWIND，使用 MERGE 创建节点和关系。导入后逐条校验点属性及边端点。</p>
-<pre>CREATE CONSTRAINT astro_Planet IF NOT EXISTS
-FOR (n:Planet) REQUIRE n.name IS UNIQUE
-
-python graph.py neo4j
+<p>实验在 WSL2 启动独立的 TuGraph 4.5.2 实例。Python 客户端通过 <code>/login</code> 取得 JWT，再向 <code>/cypher</code> 提交建图、批量导入和检索语句。默认图名为 <code>astrograph</code>。</p>
+<pre>python -m pip install -r requirements.txt
+python graph.py
+python evaluate.py
 python app.py</pre>
-<figure><img src="docs/neo4j-qa.png" alt="Neo4j 实际问答、证据子图与 Cypher 截图">
-<figcaption>图 1 · 在问答页选择 Neo4j，检索 TOI-700 d，展开 Cypher 与计数证据。证据卡显示物理参数和 NASA 档案链接。</figcaption></figure>
+<figure><img src="docs/tugraph-planet-qa.png" alt="TuGraph 行星详情、图谱核验、模型回答与检索代码截图">
+<figcaption>图 1 · 通过 TuGraph 检索 TOI-700 d。证据卡显示轨道周期 37.423457 天和 NASA 档案链接。</figcaption></figure>
 <footer><span>系外行星图谱问答 · 课程实验报告</span><span>03</span></footer></section><section class="sheet"><div class="tag">作业 4 / TuGraph 实现</div><h1>TuGraph 问答链路</h1>
 
 <p>在 WSL2 运行独立的 TuGraph 4.5.2 实例。通过 REST 登录取得 JWT，创建 astrograph 图。Schema 为 Planet、Host、Method、Facility 指定字符串主键，三类关系设置端点标签约束。</p>
 <pre>CALL db.createVertexLabel('Host', 'name', 'name', 'STRING', false)
 CALL db.upsertVertex($label, $rows)
 CALL db.upsertEdge($edge, $start, $end, $rows)</pre>
-<p>问答使用同一 Cypher 模板，通过 TuGraph 的 REST <code>/cypher</code> 接口执行。REST 适配器序列化来自校验计划的参数。选择证据卡可切换展示的行星邻域。</p>
+<p>问答从固定模板编译 Cypher，通过 TuGraph 的 REST <code>/cypher</code> 接口执行。REST 适配器序列化来自校验计划的参数。选择证据卡可切换展示的行星邻域。</p>
 <figure><img src="docs/tugraph-qa.png" alt="TuGraph 实际问答、证据子图与 Cypher 截图">
-<figcaption>图 2 · 在问答页切换到 TuGraph，查询 TRAPPIST-1 的收录行星，显示证据条目与关联子图。</figcaption></figure>
-<footer><span>系外行星图谱问答 · 课程实验报告</span><span>04</span></footer></section><section class="sheet"><div class="tag">作业 4 / 实测验证</div><h1>两套数据库的结果核对</h1>
+<figcaption>图 2 · 在问答页查询 TRAPPIST-1 的收录行星，显示证据条目与关联子图。</figcaption></figure>
+<footer><span>系外行星图谱问答 · 课程实验报告</span><span>04</span></footer></section><section class="sheet"><div class="tag">作业 4 / 实测验证</div><h1>TuGraph 图谱与问答核验</h1>
 
 <h2>全量入库校验</h2>
-<p>两库均与 CSV 抽取结果逐项一致。脚本比较节点主键与属性值，以及关系类型和起止端点，并对结果条数和唯一集合分别校验。</p>
-<table><tr><th>节点 / 关系</th><th>Neo4j</th><th>TuGraph</th></tr>
-<tr><td>Planet / Host / Method / Facility</td><td>3,906 / 3,301 / 11 / 60</td><td>3,906 / 3,301 / 11 / 60</td></tr>
-<tr><td>ORBITS / DETECTED_BY / FOUND_AT</td><td>3,906 / 3,906 / 3,906</td><td>3,906 / 3,906 / 3,906</td></tr></table>
+<p>在独立 TuGraph 实例重新导入，并与 CSV 抽取结果逐条对照。脚本比较节点主键与属性值，以及关系类型和起止端点，分别校验结果条数和唯一集合。</p>
+<table><tr><th>节点 / 关系</th><th>TuGraph 实测数量</th></tr>
+<tr><td>Planet / Host / Method / Facility</td><td>3,906 / 3,301 / 11 / 60</td></tr>
+<tr><td>ORBITS / DETECTED_BY / FOUND_AT</td><td>3,906 / 3,906 / 3,906</td></tr></table>
 <h2>问答用例</h2>
-<p>Neo4j 7/7 通过，5 题返回带编号的模型回答。TuGraph 7/7 通过，5 题返回带编号的模型回答。计数对照来自 CSV 独立计算。行星详情题额外校验名称与周期。</p>
-<table><tr><th>检查项</th><th>实际输入</th><th>预期</th><th>Neo4j</th><th>TuGraph</th></tr>
-<tr><td>宿主邻域</td><td>TRAPPIST-1 有哪些行星？</td><td>7</td><td>通过</td><td>通过</td></tr><tr><td>行星详情</td><td>TOI-700 d 的轨道周期是多少？</td><td>1</td><td>通过</td><td>通过</td></tr><tr><td>追问</td><td>它是怎么发现的？</td><td>1</td><td>通过</td><td>通过</td></tr><tr><td>联合计数</td><td>2024 年用凌日法发现了多少颗行星？</td><td>187</td><td>通过</td><td>通过</td></tr><tr><td>年份查询</td><td>2016 年有哪些行星？</td><td>1504</td><td>通过</td><td>通过</td></tr><tr><td>范围外</td><td>2035 年发现了多少颗行星？</td><td>范围提示</td><td>通过</td><td>通过</td></tr><tr><td>未知对象</td><td>阿尔法虚构星球的轨道周期？</td><td>范围提示</td><td>通过</td><td>通过</td></tr></table>
+<p>TuGraph 通过 7/7 项，5 题返回带证据编号的大模型回答。计数对照来自 CSV 独立计算。行星详情题额外校验名称与周期。</p>
+<table><tr><th>检查项</th><th>实际输入</th><th>预期</th><th>结果</th></tr>
+<tr><td>宿主邻域</td><td>TRAPPIST-1 有哪些行星？</td><td>7</td><td>通过</td></tr><tr><td>行星详情</td><td>TOI-700 d 的轨道周期是多少？</td><td>1</td><td>通过</td></tr><tr><td>追问</td><td>它是怎么发现的？</td><td>1</td><td>通过</td></tr><tr><td>联合计数</td><td>2024 年用凌日法发现了多少颗行星？</td><td>187</td><td>通过</td></tr><tr><td>年份查询</td><td>2016 年有哪些行星？</td><td>1504</td><td>通过</td></tr><tr><td>范围外</td><td>2035 年发现了多少颗行星？</td><td>范围提示</td><td>通过</td></tr><tr><td>未知对象</td><td>阿尔法虚构星球的轨道周期？</td><td>范围提示</td><td>通过</td></tr></table>
 <p>测试覆盖命名实体、宿主邻域、年份枚举、联合计数、指代追问及范围提示。详细响应保留 <code>plan</code>、Cypher、事实证据和报告用时。</p>
 <h2>场景约束</h2>
 <p>快照仅包含指定年份内的确认行星。查询以单个对象或年份为主，支持发现方法加年份，展示上限为 8 条。系统校验生成句中的关键名称和数值。完整语义需结合图谱核验结果阅读。该组功能测试覆盖 7 类典型用例。</p>
-<div class="links"><a href="https://qcld000.github.io/nasa-exoplanet-graphrag/docs/evaluation.json">实测问答 JSON</a><a href="https://qcld000.github.io/nasa-exoplanet-graphrag/docs/neo4j-import.json">Neo4j 导入核验</a><a href="https://qcld000.github.io/nasa-exoplanet-graphrag/docs/tugraph-import.json">TuGraph 导入核验</a></div>
+<div class="links"><a href="https://qcld000.github.io/nasa-exoplanet-graphrag/docs/evaluation.json">实测问答 JSON</a><a href="https://qcld000.github.io/nasa-exoplanet-graphrag/docs/tugraph-import.json">TuGraph 导入核验</a></div>
 <footer><span>系外行星图谱问答 · 课程实验报告</span><span>05</span></footer></section><section class="sheet"><div class="tag">作业 1–4 / 实验总结</div><h1>课程收获与建议</h1>
 
 <h2>各阶段收获</h2>
@@ -98,14 +97,14 @@ CALL db.upsertEdge($edge, $start, $end, $rows)</pre>
 <tr><td>作业 1 · 建库与查询</td><td>先用少量节点和边验证主键、端点和基本读写，再导入全量数据。将数据准备、数据库部署和查询验证分别记录，方便定位故障。</td></tr>
 <tr><td>作业 2 · 图分析</td><td>图的构造方式会影响度数、中心性与嵌入评估。合作网络中的重边、自环及无向关系应该在比较结果前统一处理。</td></tr>
 <tr><td>作业 3 · Text2Cypher</td><td>先让模型输出受约束的意图，再结合实体字典和 Schema 编译查询，可以复用规则和测试用例，并明确处理歧义与空结果。</td></tr>
-<tr><td>作业 4 · GraphRAG</td><td>将答案追溯到同一份快照、模板和具体记录，使跨后端检索可比较。用全量计数搭配有限样本，能明确区分总体结论与展示条目。</td></tr></table>
+<tr><td>作业 4 · GraphRAG</td><td>将答案追溯到同一份快照、模板和具体记录，使检索结果可复核。用全量计数搭配有限样本，能明确区分总体结论与展示条目。</td></tr></table>
 <h2>对课程的意见与建议</h2>
-<p>建议提供一个统一的小样例仓库，包含两种图数据库的固定版本、建库脚本和可核验的基准结果。可以先用一组问题演示 Neo4j 与 TuGraph 的 Cypher 方言差异，再安排独立领域的图谱设计。</p>
-<p>建议在评分说明中列出证据充分性、空结果处理和跨后端一致性的示例，并将模型回答、实际检索结果与模型不可用时的交互分别验收。这样同学可以比较自己在哪一环节引入误差。</p>
+<p>建议提供一个 TuGraph 小样例仓库，包含固定版本、建库脚本和可核验的基准结果。可以先用一组问题演示如何选择检索起点、限制邻域大小，再安排独立领域的图谱设计。</p>
+<p>建议在评分说明中列出证据充分性、空结果处理和数据完整性的示例，并将模型回答、实际检索结果与模型不可用时的交互分别验收。这样同学可以比较自己在哪一环节引入误差。</p>
 <h2>复现入口与资料</h2>
 <ul><li><a href="https://github.com/qcld000/nasa-exoplanet-graphrag">GitHub 仓库、启动说明与源代码</a></li>
 <li><a href="https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html">NASA Exoplanet Archive TAP 文档</a></li>
-<li><a href="https://neo4j.com/docs/operations-manual/current/installation/windows/">Neo4j Windows 原生安装</a></li>
+<li><a href="https://tugraph-db.readthedocs.io/en/stable/3.quick-start/1.preparation.html">TuGraph 部署指南</a></li>
 <li><a href="https://tugraph-db.readthedocs.io/en/latest/8.query/1.cypher.html">TuGraph Cypher 文档</a></li>
 <li><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF">Qwen2.5-0.5B-Instruct GGUF 模型卡</a></li></ul>
 <footer><span>系外行星图谱问答 · 课程实验报告</span><span>06</span></footer></section></main></html>

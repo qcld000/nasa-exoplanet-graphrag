@@ -7,7 +7,7 @@ from urllib.parse import quote
 import requests
 from flask import Flask, jsonify, request
 
-from graph import Graph, META, extract
+from graph import TuGraph, META, extract
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 NODES, _, _ = extract()
@@ -98,7 +98,7 @@ def evidence(row, number):
                 url="https://exoplanetarchive.ipac.caltech.edu/overview/" + quote(planet, safe=""))
 
 
-def ask(backend, question, previous=None):
+def ask(question, previous=None):
     selected, message = plan(question, previous)
     if not selected:
         return {"answer": message, "evidence": []}
@@ -110,7 +110,7 @@ def ask(backend, question, previous=None):
     match = OPS[selected["op"]]
     cypher = match + NEIGHBORS + f" RETURN {FIELDS} ORDER BY p.name"
     count_cypher = match + " RETURN count(p)"
-    db = Graph(backend)
+    db = TuGraph()
     try:
         total = db.run(count_cypher, **params)[0][0]
         rows = db.run(cypher, **params)
@@ -172,19 +172,14 @@ def api_ask():
     if not isinstance(body, dict):
         return jsonify(error="请发送 JSON 对象。"), 400
     question = body.get("question")
-    backend = body.get("backend")
-    if backend not in ("neo4j", "tugraph") or not isinstance(question, str) or not 1 <= len(question.strip()) <= 240:
-        return jsonify(error="请选择数据库，并输入 1 至 240 字的问题。"), 400
+    if not isinstance(question, str) or not 1 <= len(question.strip()) <= 240:
+        return jsonify(error="请输入 1 至 240 字的问题。"), 400
     try:
-        return jsonify(ask(backend, question.strip(), body.get("previous")))
+        return jsonify(ask(question.strip(), body.get("previous")))
     except Exception:
-        app.logger.exception("Graph query failed on %s", backend)
+        app.logger.exception("TuGraph query failed")
         return jsonify(error="图数据库查询失败，请检查服务与导入状态。"), 502
 
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=18080)
-
-
-
-

@@ -19,9 +19,9 @@ function draw(row) {
   }
 }
 
-function display(data, backend) {
+function display(data) {
   get("result").hidden = false;
-  get("origin").textContent = (backend === "neo4j" ? "Neo4j" : "TuGraph") +
+  get("origin").textContent = "TuGraph" +
     (data.plan ? "  ·  " + data.plan.planner + "规划  ·  快照 " + data.snapshot : "");
   get("answer").textContent = data.answer;
   get("ai-box").hidden = !data.ai_answer;
@@ -56,13 +56,12 @@ get("ask").addEventListener("submit", async (event) => {
   get("submit").disabled = true;
   get("result").hidden = true;
   get("status").textContent = "正在理解问题、检索图谱并组织证据…";
-  const backend = get("backend").value;
   try {
     const response = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({question: get("question").value, backend, previous})});
+      body: JSON.stringify({question: get("question").value, previous})});
     const data = await response.json();
     if (!response.ok) throw Error(data.error);
-    display(data, backend);
+    display(data);
     get("status").textContent = "查询完成";
   } catch (error) {
     get("status").textContent = error.message;

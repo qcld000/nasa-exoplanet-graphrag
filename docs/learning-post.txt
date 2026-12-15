@@ -1,5 +1,4 @@
-作业 4 选题：NASA Exoplanet Archive 的 Planetary Systems Composite Parameters（PSCompPars）数据集，选取 2016 至 2024 年发现的已确认系外行星。数据来自 NASA Exoplanet Archive TAP 服务，共 3906 条行星记录。字段包括行星名称、宿主、发现年份、发现方法、发现设施、轨道周期、行星半径和质量。我将用这些数据构建行星发现知识图谱，实现基于 Neo4j 和 TuGraph 的中文问答与证据溯源。源数据 DOI：https://doi.org/10.26133/NEA13
+作业 4 选题：NASA Exoplanet Archive 的 Planetary Systems Composite Parameters（PSCompPars）数据集，选取 2016 至 2024 年发现的已确认系外行星。数据来自 NASA Exoplanet Archive TAP 服务，共 3906 条行星记录。字段包括行星名称、宿主、发现年份、发现方法、发现设施、轨道周期、行星半径和质量。我将用这些数据构建行星发现知识图谱，实现基于 TuGraph 的中文问答与证据溯源。源数据 DOI：https://doi.org/10.26133/NEA13
 
 提交报告：https://qcld000.github.io/nasa-exoplanet-graphrag/
 GitHub 源码：https://github.com/qcld000/nasa-exoplanet-graphrag
-
